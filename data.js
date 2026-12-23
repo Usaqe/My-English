@@ -1,11 +1,9 @@
 // Content for the English coach: scenarios, vocabulary decks, tests and drills.
 // Vocabulary lines are "english|français|example".
 
-const VERSION = '1.1', NEWS = 'Gratuite et utilisable sans Internet : conversations guidées, corrections et modèles d’e-mails.';
+const VERSION = '1.2', NEWS = 'accueil plus sobre, nouvelle icône et bouton pour partager l’app.';
 
-const DEFAULT_ABOUT = `PhD student in geosciences (coastal hazards, GIS, remote sensing), from Morocco.
-Speaks French at an advanced level. English around B1.
-Preparing a semester of Master-level GIS courses in Timișoara, Romania.`;
+const DEFAULT_ABOUT = `Speaks French. Learning English for studies, travel and daily life.`;
 
 const SCENARIOS = [
   { id: 'passport', group: 'Arrival', title: 'Passport control in Bucharest', fr: "Tu arrives de Marrakech. L'agent te pose des questions sur ton séjour.",

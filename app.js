@@ -20,7 +20,7 @@ const h = (tag, a = {}, ...kids) => {
 const kids = k => k.flat(9).filter(x => x != null && x !== false && x !== '');
 const put = (el, ...k) => el.replaceChildren(...kids(k)), add = (el, ...k) => el.append(...kids(k));
 const ICON = {
-  today: 'M4 20c4-1 3-7 7-8s4-6 9-8M4 20h.01M20 4h.01', practice: 'M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z', words: 'M7 4h11a2 2 0 0 1 2 2v11M4 8h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4z', progress: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
+  today: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', practice: 'M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z', words: 'M7 4h11a2 2 0 0 1 2 2v11M4 8h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4z', progress: 'M4 20V10M10 20V4M16 20v-7M21 20H3',
   gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6', back: 'M15 5l-7 7 7 7', mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3', send: 'M5 12h14M13 6l6 6-6 6', play: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6', slow: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
   fr: 'M4 6h9M8.500 4v2M11 6c-.8 4-3.500 6.500-7 8M6 9c1 2.500 3.500 4.500 6 5M13 20l4-9 4 9M14.500 17h5', ear: 'M7 10a5 5 0 0 1 10 0c0 4-4 4-4 8a2.500 2.500 0 0 1-4.500 1.500M10 10a2 2 0 0 1 4 0', eye: 'M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', check: 'M5 13l4 4L19 7', x: 'M6 6l12 12M18 6L6 18', ring: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z', next: 'M9 5l7 7-7 7', plus: 'M12 5v14M5 12h14', flame: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z', help: 'M9 9a3 3 0 1 1 4 2.800c-.8.300-1 .9-1 1.700M12 17h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', pen: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', shuffle: 'M4 7h4l8 10h4M4 17h4l2-2.500M14 9.500L16 7h4M18 5l2 2-2 2M18 15l2 2-2 2'
 };
@@ -41,7 +41,7 @@ let toastT; const toast = m => { const t = $('#toast'); t.textContent = m; t.cla
 const LINK = '';
 
 /* ---------- saved data: cloud per person, device copy when there is no cloud ---------- */
-const DEFAULTS = { depart: '2027-02-22', variety: 'en-GB', engine: 'claude', voice: 'buttery', rate: 1, autoSpeak: true, autoSend: true, listenFirst: false, fast: true, about: DEFAULT_ABOUT, newPerDay: 6, decks: DECKS.map(d => d.id), nvoice: '', model: 'claude-haiku-5-5' };
+const DEFAULTS = { depart: '', name: '', variety: 'en-GB', engine: 'claude', voice: 'buttery', rate: 1, autoSpeak: true, autoSend: true, listenFirst: false, fast: true, about: DEFAULT_ABOUT, newPerDay: 6, decks: DECKS.map(d => d.id), nvoice: '', model: 'claude-haiku-5-5' };
 const KINDS = ['words', 'sessions', 'days', 'tests'];
 const data = { profile: {}, words: {}, sessions: {}, days: {}, tests: {} };
 const cloud = { mode: 'connecting', ready: false, late: false, base: '', db: null };
@@ -77,7 +77,9 @@ const flush = async key => {
   busy[key] = false;
 };
 const removeWord = id => { delete data.words[id]; pend['words|' + id] = { _del: true }; if (cloud.mode !== 'cloud') keepSoon(); flush('words|' + id); };
-const goLocal = () => { cloud.mode = 'local'; let d = ls.get('te.data'); if (NATIVE) { if (!d) d = ls.get('te.backup'); else if (ls.get('te.backupday') !== day()) { ls.set('te.backup', d); ls.set('te.backupday', day()); } } if (d) for (const k in data) data[k] = { ...(d[k] || {}), ...data[k] }; readSettings(); cloud.ready = true; if (Object.keys(pend).length) keepSoon(); refresh(); };
+const goLocal = () => { cloud.mode = 'local'; let d = ls.get('te.data'); if (NATIVE) { if (!d) d = ls.get('te.backup'); else if (ls.get('te.backupday') !== day()) { ls.set('te.backup', d); ls.set('te.backupday', day()); } } if (d) for (const k in data) data[k] = { ...(d[k] || {}), ...data[k] }; readSettings(); cloud.ready = true; if (Object.keys(pend).length) keepSoon(); if (NATIVE) upgrade(d); refresh(); };
+// After an update: say what is new, and keep what earlier versions had set for this person
+const upgrade = had => { const v = ls.get('te.version'); if (v === VERSION) return; if (v || had) { if (!data.profile.settings?.depart && (!v || v === '1.1')) save('profile', 'me', { settings: { ...(data.profile.settings || {}), depart: '2027-02-22' } }); setTimeout(() => toast(`Version ${VERSION} : ${NEWS}`), 1200); } ls.set('te.version', VERSION); };
 const connect = async () => {
   const C = window.claude; if (!C?.use) return goLocal();
   const [db, user] = await Promise.all([C.use('db').catch(() => null), C.use('user').catch(() => null)]);
@@ -270,32 +272,14 @@ const missionSteps = () => {
 };
 const nextStep = () => missionSteps().find(s => !s.done);
 const hero = () => {
-  const left = gap(today(), S.depart), n = streak();
-  const cv = h('canvas', { 'aria-hidden': 'true' }), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'route'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Route from Marrakech to Bucharest and Timișoara');
-  const el = h('section', { class: 'hero' }, cv, svg, h('div', { class: 'top' }, h('span', {}, NATIVE ? 'My English' : 'English for Timișoara'), ib('gear', 'Settings', settings)),
-    h('div', { class: 'txt' }, h('h1', {}, left > 1 ? left + ' days to go' : left === 1 ? 'One day to go' : left === 0 ? 'Departure day' : left > -160 ? `Day ${1 - left} abroad` : n > 1 ? n + ' days in a row' : 'Keep it alive'), h('p', {}, `Level ${level()}` + (n ? ` · ${n}-day streak` : '')), h('p', { class: 'fr small' }, left >= 0 ? 'Avant ton départ. Vingt minutes par jour.' : 'Vingt minutes par jour suffisent pour garder ton anglais.')));
-  const start = '2026-12-22', t = clamp(gap(start, today()) / Math.max(1, gap(start, S.depart)), 0, 1);
-  const draw = () => { const w = el.clientWidth, H = el.clientHeight; if (w && H) { contours(cv, w, H); drawRoute(svg, w, H, t); } };
-  const ro = new ResizeObserver(draw); ro.observe(el); leave(() => ro.disconnect()); return el;
-};
-const contours = (cv, w, H) => {
-  const r = Math.min(2, devicePixelRatio || 1); cv.width = w * r; cv.height = H * r; const c = cv.getContext('2d'); c.scale(r, r); c.strokeStyle = '#23706e';
-  const g = 12, nx = Math.ceil(w / g) + 1, ny = Math.ceil(H / g) + 1, a = w / H, G = (x, y, cx, cy, s) => Math.exp(-(((x - cx * a) ** 2) + (y - cy) ** 2) / s);
-  const f = (i, j) => { const x = i * g / H, y = j * g / H; return 1.3 * G(x, y, .8, .38, .16) + 1.1 * G(x, y, .08, .95, .22) - .7 * G(x, y, .42, .3, .2) + .22 * Math.sin(x * 4.1 + y * 2.3) + .16 * Math.sin(y * 6.2 - x * 2.2); };
-  const F = Array.from({ length: nx }, (_, i) => Float32Array.from({ length: ny }, (_, j) => f(i, j)));
-  for (let k = -9; k < 16; k++) { const L = k * .1 + .03; c.lineWidth = k % 5 === 0 ? 1.8 : .8; c.beginPath();
-    for (let i = 0; i < nx - 1; i++) for (let j = 0; j < ny - 1; j++) { const p = [], v = [F[i][j], F[i + 1][j], F[i + 1][j + 1], F[i][j + 1]], q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; for (let e = 0; e < 4; e++) { const m = (e + 1) % 4; if ((v[e] < L) !== (v[m] < L)) { const t = (L - v[e]) / (v[m] - v[e]); p.push([(q[e][0] + t * (q[m][0] - q[e][0])) * g, (q[e][1] + t * (q[m][1] - q[e][1])) * g]); } } for (let e = 0; e + 1 < p.length; e += 2) { c.moveTo(...p[e]); c.lineTo(...p[e + 1]); } }
-    c.stroke(); }
-};
-const drawRoute = (svg, w, H, t) => {
-  const N = svg.namespaceURI, mk = (n, a, txt) => { const e = document.createElementNS(N, n); for (const k in a) e.setAttribute(k, a[k]); if (txt) e.textContent = txt; svg.append(e); return e; };
-  put(svg); svg.setAttribute('viewBox', `0 0 ${w} ${H}`);
-  const M = [w * .09, H * .86], B = [w * .9, H * .6], T = [w * .76, H * .36], d = `M${M}C${w * .35},${H * .98} ${w * .68},${H * .86} ${B}C${w * .95},${H * .48} ${w * .9},${H * .36} ${T}`;
-  mk('path', { d, fill: 'none', stroke: '#f1d9a4', 'stroke-width': 2.5, 'stroke-dasharray': '2 7', 'stroke-linecap': 'round' });
-  const p = mk('path', { d, fill: 'none', stroke: '#f1d9a4', 'stroke-width': 3, 'stroke-linecap': 'round' }), len = p.getTotalLength(), at = p.getPointAtLength(len * t); p.setAttribute('stroke-dasharray', `${len * t} ${len}`);
-  const st = { fill: '#f3f5ec', 'font-family': 'Gabarito,sans-serif', 'font-size': 15, 'font-weight': 600, stroke: '#125455', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' };
-  for (const [q, n, dx, dy, an] of [[M, 'Marrakech', 0, -14, 'start'], [B, 'Bucharest', 6, 26, 'end'], [T, 'Timișoara', 0, -14, 'middle']]) { mk('circle', { cx: q[0], cy: q[1], r: 6, fill: '#125455', stroke: '#f1d9a4', 'stroke-width': 3 }); mk('text', { x: q[0] + dx, y: q[1] + dy, 'text-anchor': an, ...st }, n); }
-  mk('circle', { cx: at.x, cy: at.y, r: 9, fill: '#ff8f78', stroke: '#0d2b2c', 'stroke-width': 3 });
+  const n = streak(), hr = new Date().getHours(), steps = missionSteps(), ok = steps.filter(x => x.done).length, left = S.depart ? gap(today(), S.depart) : null, name = str(S.name, 30);
+  const mon = addDays(today(), -((toDate(today()).getDay() + 6) % 7)), R = 34, C = 2 * Math.PI * R, ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  ring.setAttribute('viewBox', '0 0 84 84'); ring.setAttribute('class', 'ring'); ring.setAttribute('role', 'img'); ring.setAttribute('aria-label', `${ok} of 3 steps done today`);
+  for (const [col, len] of [['#1f6a69', C], ['#f1d9a4', C * ok / 3]]) { if (!len) continue; const e = document.createElementNS(ring.namespaceURI, 'circle'); for (const [k, v] of Object.entries({ cx: 42, cy: 42, r: R, fill: 'none', stroke: col, 'stroke-width': 8, 'stroke-linecap': len < C ? 'round' : 'butt', 'stroke-dasharray': `${len} ${C}`, transform: 'rotate(-90 42 42)' })) e.setAttribute(k, v); ring.append(e); }
+  const t = document.createElementNS(ring.namespaceURI, 'text'); for (const [k, v] of Object.entries({ x: 42, y: 43, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#f3f5ec', 'font-size': 20, 'font-weight': 600, 'font-family': 'Gabarito,sans-serif' })) t.setAttribute(k, v); t.textContent = ok + '/3'; ring.append(t);
+  return h('section', { class: 'hero' }, h('div', { class: 'top' }, h('span', {}, 'My English'), ib('gear', 'Settings', settings)),
+    h('div', { class: 'sum' }, h('div', { class: 'grow' }, h('h1', {}, (hr < 5 || hr >= 18 ? 'Good evening' : hr < 12 ? 'Good morning' : 'Good afternoon') + (name ? ', ' + name : '')), h('p', {}, `Level ${level()} · ` + (n ? `${n}-day streak` : 'Start your streak today')), left != null && left >= 0 && h('p', { class: 'fr small' }, left === 0 ? "C'est le jour du départ." : left === 1 ? 'Départ demain.' : `Départ dans ${left} jours.`)), ring),
+    h('div', { class: 'week', role: 'img', 'aria-label': 'Days practised this week' }, ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => { const d = addDays(mon, i), did = data.days[d]?.minutes > 0; return h('span', { class: (did ? 'did' : '') + (d === today() ? ' now' : '') }, h('i', {}, did ? ic('check') : String(toDate(d).getDate())), l); })));
 };
 const vToday = () => {
   const steps = missionSteps(), nx = steps.find(s => !s.done), due = testDue(), last = sessions().find(s => arr(s.errors).length);
@@ -610,21 +594,24 @@ const settings = () => {
     h('label', { class: 'field' }, h('span', {}, 'About me'), h('span', { class: 'fr small' }, 'Le tuteur lit ce texte pour adapter les scènes.'), h('textarea', { rows: 7, id: 's-about', onchange: e => set({ about: e.target.value.slice(0, 3000) }) }, S.about)), inst,
     h('div', { class: 'row wrap' }, btn('Copy my data', () => navigator.clipboard.writeText(JSON.stringify(data)).then(() => toast('Données copiées')).catch(() => toast('Copie impossible ici')), 'line'), h('claude-share')), h('p', { class: 'fr small' }, cloud.mode === 'cloud' ? 'Progrès enregistrés dans ton compte, sur tous tes appareils. Les conversations utilisent ton quota Claude.' : 'Progrès enregistrés sur cet appareil seulement.'));
 };
+const shareApp = async () => { const url = location.origin + location.pathname, text = "My English : une app gratuite pour pratiquer l'anglais, même sans Internet. Ouvre le lien dans Chrome, puis touche « Install »."; try { if (navigator.share) return await navigator.share({ title: 'My English', text, url }); } catch (e) { if (e?.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text + ' ' + url); toast('Message et lien copiés. Colle-les dans WhatsApp.'); } catch { toast(url); } };
 const nativeSettings = (set, sw, sel) => {
   const N = NATIVE.N, u = NATIVE.usage(), rem = JSON.parse(N.reminder()), two = n => String(n).padStart(2, '0');
   const time = h('input', { type: 'time', id: 's-rt', value: two(rem.h) + ':' + two(rem.m), onchange: () => push() }), ron = h('input', { type: 'checkbox', id: 's-ro', checked: rem.on, onchange: () => push() }), push = () => { const [a, b] = (time.value || '20:00').split(':').map(Number); N.setReminder(ron.checked, a, b); if (ron.checked) toast('Rappel chaque jour vers ' + time.value); };
   const d = sheet('Settings',
+    h('label', { class: 'field' }, h('span', {}, 'First name'), h('input', { type: 'text', id: 's-name', value: S.name, maxlength: 30, placeholder: 'Ton prénom', onchange: e => set({ name: e.target.value.trim() }) })),
     h('h3', {}, 'Voice'), sel('variety', 'English', [['en-GB', 'British'], ['en-US', 'American']]), sel('nvoice', 'Voice', [['', 'Automatic'], ...NATIVE.voiceList().slice(0, 24).map(v => [v.name, v.label])]), sel('rate', 'Speaking speed', [[.8, 'Slow'], [.9, 'A little slow'], [1, 'Normal'], [1.15, 'Fast']]), h('div', {}, btn('Test the voice', () => say("Hello! Let's practise your English together."))),
     sw('autoSpeak', 'Read answers aloud', 'Le tuteur parle dès que sa réponse est prête.'), sw('autoSend', 'Send when I tap the microphone again', 'Sinon, tu relis ta phrase avant de l’envoyer.'), sw('listenFirst', 'Listen first', 'Le texte du tuteur reste flou tant que tu ne le touches pas.'),
-    h('h3', {}, 'Learning'), h('label', { class: 'field' }, h('span', {}, 'Departure date'), h('input', { type: 'date', id: 's-dep', value: S.depart, onchange: e => e.target.value && set({ depart: e.target.value }) })), sel('newPerDay', 'New words a day', [[0, 'None'], [3, '3'], [6, '6'], [10, '10'], [15, '15']]),
+    h('h3', {}, 'Learning'), h('label', { class: 'field' }, h('span', {}, 'Departure date (optional)'), h('input', { type: 'date', id: 's-dep', value: S.depart, onchange: e => set({ depart: e.target.value }) })), sel('newPerDay', 'New words a day', [[0, 'None'], [3, '3'], [6, '6'], [10, '10'], [15, '15']]),
     h('label', { class: 'field' }, h('span', {}, 'About me'), h('span', { class: 'fr small' }, 'Le tuteur lit ce texte pour adapter les scènes.'), h('textarea', { rows: 7, id: 's-about', onchange: e => set({ about: e.target.value.slice(0, 3000) }) }, S.about)),
     h('h3', {}, 'Backup'), h('p', { class: 'fr small' }, 'Tes progrès sont dans ce téléphone. Enregistre une copie de temps en temps, dans Google Drive par exemple, pour les retrouver si tu changes de téléphone.'),
     h('div', { class: 'row wrap' }, btn('Save a copy', () => { keepNow(); N.exportData('my-english-' + today() + '.json', JSON.stringify(data)); }, 'go'), btn('Restore a file', () => N.importData(), 'line'), btn('Paste my data', () => { d.close(); pasteData(); }, 'line')),
-    h('h3', {}, 'Updates'), h('p', { class: 'fr small' }, `Version ${VERSION}. ${NEWS}`), h('p', { class: 'fr small' }, 'Les mises à jour sont gratuites et arrivent toutes seules quand tu as Internet.'), h('div', {}, btn('Check now', () => N.checkUpdate(toast), 'line')),
+    h('h3', {}, 'Share'), h('p', { class: 'fr small' }, "Envoie l'app à un ami. Il aura ses propres progrès : les tiens restent dans ton téléphone."), h('div', {}, btn('Share My English', shareApp, 'go')),
+    h('h3', {}, 'Updates'), h('p', { class: 'fr small' }, `Version ${VERSION} : ${NEWS}`), h('p', { class: 'fr small' }, 'Les mises à jour sont gratuites et arrivent toutes seules quand tu as Internet.'), h('div', {}, btn('Check now', () => N.checkUpdate(toast), 'line')),
     h('details', { class: 'det' }, h('summary', {}, h('b', {}, 'Optional: AI tutor (paid)')), h('div', { class: 'stack', style: 'padding-top:10px' }, h('p', { class: 'fr small' }, N.hasKey() ? `Activé. Ce mois-ci : environ ${u.usd.toFixed(2)} $ (${Math.round((u.in + u.out) / 1000)} 000 tokens).` : "L'app est complète sans lui. Il ajoute des conversations libres, mais il demande Internet et un compte payant."), h('div', { class: 'row wrap' }, btn(N.hasKey() ? 'Change the key' : 'Set up the tutor', () => { d.close(); tutorSetup(); }, N.hasKey() ? 'line' : 'go'), N.hasKey() && btn('Remove the key', () => { N.clearKey(); toast('Clé supprimée de ce téléphone'); d.close(); }, 'line')),
     sel('model', 'Tutor model', [['claude-haiku-5-5', 'Claude Haiku 5.5 (fast, cheapest)'], ['claude-sonnet-5-6', 'Claude Sonnet 5.6 (finer, costs more)']]), sw('fast', 'Quick answers', 'Désactive pour des corrections plus réfléchies, mais plus lentes.'))));
 };
-const merge = text => { let x; try { x = JSON.parse(text); } catch { } if (!x || typeof x !== 'object' || !KINDS.some(k => x[k] && typeof x[k] === 'object')) return toast("Ce fichier n'est pas une copie de tes progrès."); let n = 0; for (const k of KINDS) for (const id in x[k] || {}) { const a = data[k][id], b = x[k][id]; if (!b || typeof b !== 'object') continue; const newer = !a || (k === 'words' ? (b.reps || 0) > (a.reps || 0) : k === 'days' ? (b.minutes || 0) > (a.minutes || 0) : false); if (newer) { data[k][id] = b; n++; } } if (x.profile?.settings && !data.profile.settings) { data.profile = { ...x.profile }; readSettings(); } ls.set('te.data', data); $('dialog')?.close(); route(); toast(n ? `${n} éléments récupérés` : 'Tout était déjà là.'); };
+const merge = text => { let x; try { x = JSON.parse(text); } catch { } if (!x || typeof x !== 'object' || !KINDS.some(k => x[k] && typeof x[k] === 'object')) return toast("Ce fichier n'est pas une copie de tes progrès."); let n = 0; for (const k of KINDS) for (const id in x[k] || {}) { const a = data[k][id], b = x[k][id]; if (!b || typeof b !== 'object') continue; if (a && k === 'days') { data[k][id] = { ...a, ...b, minutes: Math.max(a.minutes || 0, b.minutes || 0), reviews: Math.max(a.reviews || 0, b.reviews || 0), done: { ...(a.done || {}), ...(b.done || {}) } }; n++; continue; } const newer = !a || (k === 'words' ? (b.reps || 0) > (a.reps || 0) : k === 'days' ? (b.minutes || 0) > (a.minutes || 0) : false); if (newer) { data[k][id] = b; n++; } } if (x.profile?.settings && !data.profile.settings) { data.profile = { ...x.profile }; readSettings(); } ls.set('te.data', data); $('dialog')?.close(); route(); toast(n ? `${n} éléments récupérés` : 'Tout était déjà là.'); };
 const pasteData = () => { const t = h('textarea', { rows: 6, id: 'pd', 'aria-label': 'Data', placeholder: 'Colle ici' }); sheet('Paste my data', h('p', {}, "Dans la version ouverte dans Claude, va dans les réglages, touche « Copy my data », puis colle le texte ici."), t, btn('Add to this app', () => merge(t.value), 'go')); };
 const tutorSetup = then => {
   const N = NATIVE.N, k = h('input', { type: 'password', id: 'apikey', autocomplete: 'off', placeholder: 'sk-ant-…', 'aria-label': 'Claude API key' }), out = h('div', { 'aria-live': 'polite' });
@@ -649,7 +636,6 @@ const start = d => {
   const a = d?.A || ls.get('te.active'); if (a?.turns && sceneOf(a)) { A = a; A.turns = A.turns.filter(t => t.text); if (!A.script && !A.custom && NATIVE && !NATIVE.N.hasKey()) A = null; else A.turns.forEach(t => { if (t.r === 'a') t.done = true; }); }
   if (d?.params) Object.assign(params, d.params); if (d?.here && d.here !== location.hash.slice(1) && VIEWS[d.here]) history.replaceState(null, '', '#' + d.here);
   route(); connect(); boot();
-  if (NATIVE && ls.get('te.version') !== VERSION) { if (ls.get('te.version') || ls.get('te.data')) setTimeout(() => toast(`Version ${VERSION} installée. ${NEWS}`), 1200); ls.set('te.version', VERSION); }
 };
 const hot = window.claude?.hot; hot?.snapshot?.(() => JSON.parse(JSON.stringify({ A, here, params: { drill: params.drill, email: params.email } })));
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});

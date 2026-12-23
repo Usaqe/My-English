@@ -6,8 +6,8 @@
 <meta name="description" content="Ma pratique de l'anglais, vingt minutes par jour.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon2-192.png">
+<link rel="apple-touch-icon" href="icon2-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d2b2c">
 <style>
@@ -51,22 +51,22 @@ textarea{resize:vertical;line-height:1.5}::placeholder{color:#86a59e}
 #tabs a[aria-current=page]{color:var(--sand)}
 #tabs .badge{position:absolute;margin:-4px 0 0 30px;min-width:20px;padding:0 5px;border-radius:10px;background:var(--coral);color:var(--on);font-size:13px;line-height:20px;text-align:center}
 body.full #tabs{display:none}body.full #main{padding-bottom:28px}
-.hero{position:relative;margin:0 -16px;background:var(--sea);overflow:hidden;min-height:300px}
-.hero canvas,.hero svg.route{position:absolute;inset:0;width:100%;height:100%}
-.hero .txt{position:relative;padding:18px 16px;display:grid;gap:4px;max-width:60%}
+.hero{position:relative;margin:0 -16px;background:var(--sea);padding-bottom:20px}
+.hero .txt{padding:18px 16px;display:grid;gap:4px}.hero .sum{display:flex;gap:16px;align-items:center;padding:14px 16px 20px}.hero h1{font-size:clamp(28px,7.5vw,40px)}.hero h1+p{margin-top:6px}.ring{width:88px;height:88px;flex:none}
+.week{display:grid;grid-template-columns:repeat(7,1fr);padding:0 10px;max-width:460px}.week span{display:grid;justify-items:center;gap:4px;font-size:13px;color:var(--mute)}.week i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:14px;color:var(--ink);background:#0f4849}.week .now i{box-shadow:0 0 0 2px var(--sand)}.week .now{color:var(--ink);font-weight:600}.week .did i{background:var(--sand);color:var(--on)}.week svg.i{width:18px;height:18px;stroke-width:3}
 .hero .top{position:relative;display:flex;justify-content:space-between;align-items:center;padding:10px 8px 0 16px;font-family:var(--head);font-weight:600}
 @media(min-width:900px){
  #app{display:grid;grid-template-columns:212px minmax(0,1fr)}body.full #app{display:block}
  #tabs{position:sticky;top:0;height:100dvh;align-content:start;grid-template-columns:1fr;gap:4px;border:0;padding:24px 12px}
  #tabs a{grid-template-columns:22px auto;justify-content:start;align-items:center;gap:12px;padding:12px 14px;font-size:16px}
  #tabs a[aria-current=page]{background:var(--panel2)}#tabs .badge{position:static;margin:0 0 0 8px}
- #main{width:100%;padding:0 28px 48px}.hero{margin:0 -28px;min-height:320px}.hero .txt{padding:24px 28px}.hero .top{padding:14px 20px 0 28px}
+ #main{width:100%;padding:0 28px 48px}.hero{margin:0 -28px}.hero .txt{padding:24px 28px}.hero .sum{padding:18px 28px 24px;max-width:760px}.week{padding:0 22px}.hero .top{padding:14px 20px 0 28px}
 }
 </style>
 <div id="app">
 <nav id="tabs" aria-label="Main"></nav>
 <main id="main">
- <section class="hero"><div class="txt" style="padding-top:64px"><h1>English for Timișoara</h1><p>Loading your mission…</p></div></section>
+ <section class="hero"><div class="txt" style="padding-top:64px;min-height:190px"><h1>My English</h1><p>Loading your mission…</p></div></section>
 </main>
 </div>
 <style>
