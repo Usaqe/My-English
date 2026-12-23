@@ -67,6 +67,10 @@
 
   /* install button and offline copy */
   window.installApp = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.installApp = e; window.NativeEvent?.('installable', {}); }); addEventListener('appinstalled', () => { window.installApp = null; window.NativeEvent?.('installable', {}); });
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { });
-  for (const f of ['native.js', 'data.js', 'app.js']) { const s = document.createElement('script'); s.src = f; s.async = false; document.body.append(s); }
+  const sw = navigator.serviceWorker, had = !!sw?.controller; let reg = null, fresh = false;
+  sw?.register('sw.js', { updateViaCache: 'none' }).then(r => { reg = r; }).catch(() => { });
+  sw?.addEventListener('controllerchange', () => { if (had && !fresh) { fresh = true; window.updateReady = true; window.NativeEvent?.('update', {}); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine) reg?.update().catch(() => { }); });
+  window.Native.checkUpdate = async tell => { if (!navigator.onLine || !reg) return tell('Connecte-toi à Internet pour chercher une mise à jour.'); try { await reg.update(); } catch { return tell('Impossible de vérifier pour le moment.'); } if (fresh) return tell("Une nouvelle version est prête : ferme les réglages et touche « Update now »."); tell(reg.installing || reg.waiting ? 'Nouvelle version trouvée, elle se télécharge.' : "Tu as déjà la dernière version."); };
+  for (const f of ['native.js', 'data.js', 'scenes.js', 'checker.js', 'app.js']) { const s = document.createElement('script'); s.src = f; s.async = false; document.body.append(s); }
 })();

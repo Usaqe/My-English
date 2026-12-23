@@ -1,6 +1,8 @@
 // Content for the English coach: scenarios, vocabulary decks, tests and drills.
 // Vocabulary lines are "english|français|example".
 
+const VERSION = '1.1', NEWS = 'Gratuite et utilisable sans Internet : conversations guidées, corrections et modèles d’e-mails.';
+
 const DEFAULT_ABOUT = `PhD student in geosciences (coastal hazards, GIS, remote sensing), from Morocco.
 Speaks French at an advanced level. English around B1.
 Preparing a semester of Master-level GIS courses in Timișoara, Romania.`;
